@@ -46,7 +46,10 @@
     var srcs = [L.bg(sel.scene)].concat(L.playerLayers(sel.look, face));
     var friendSrcs = sel.friends.map(function (f) { return L.friend(f, 'wave'); });
     var doodles = Promise.all(DOODLES.map(function (d) { return img('assets/doodles/' + d[0] + '.svg').catch(function () { return null; }); }));
-    return Promise.all([Promise.all(srcs.concat(friendSrcs).map(img)), doodles]).then(function (both) {
+    var fonts = document.fonts ? Promise.all([
+      document.fonts.load('800 54px Sniglet'), document.fonts.load('30px "Patrick Hand"'),
+    ]).catch(function () {}) : Promise.resolve();
+    return Promise.all([Promise.all(srcs.concat(friendSrcs).map(img)), doodles, fonts]).then(function (both) {
       var images = both[0], stickers = both[1];
       ctx.drawImage(images[0], 0, 0, W, H);
       var layers = images.slice(1, srcs.length);
@@ -101,20 +104,39 @@
     });
   }
 
+  // a hand-cut label of polka-dot card, stitched and taped onto the picture
   function caption(ctx, text, sub) {
     ctx.save();
-    ctx.font = '800 54px ' + FONT;
-    var w = Math.max(ctx.measureText(text).width, 300) + 110;
-    var h = 118, x = (W - w) / 2, y = 52;
-    ctx.shadowColor = 'rgba(107, 47, 63, 0.25)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
-    roundRect(ctx, x, y, w, h, 40);
-    ctx.fillStyle = '#fff6e9'; ctx.fill();
+    ctx.font = '800 56px Sniglet, ' + FONT;
+    var w = Math.max(ctx.measureText(text).width, 320) + 120, h = 136;
+    ctx.translate(W / 2, 52 + h / 2); ctx.rotate(-1.6 * Math.PI / 180);
+    var x = -w / 2, y = -h / 2;
+    ctx.shadowColor = 'rgba(107, 47, 63, 0.22)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+    roundRect(ctx, x, y, w, h, 14);
+    ctx.fillStyle = '#fde5ec'; ctx.fill();
     ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 5; ctx.strokeStyle = '#8a3a4f'; ctx.stroke();
+    ctx.save(); roundRect(ctx, x, y, w, h, 14); ctx.clip();
+    ctx.fillStyle = '#f5b9cb';
+    for (var dy = y + 8; dy < y + h; dy += 20) for (var dx = x + 8 + ((dy - y) % 40 ? 10 : 0); dx < x + w; dx += 20) {
+      ctx.beginPath(); ctx.arc(dx, dy, 3.4, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    ctx.setLineDash([12, 9]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(201, 96, 130, 0.55)';
+    roundRect(ctx, x + 10, y + 10, w - 20, h - 20, 9); ctx.stroke(); ctx.setLineDash([]);
+    tape(ctx, x + 14, y - 6, -10, 'rgba(203, 184, 236, 0.88)');
+    tape(ctx, x + w - 110, y - 8, 8, 'rgba(243, 160, 185, 0.88)');
     ctx.fillStyle = '#6b2f3f'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(text, W / 2, y + 48);
-    ctx.font = '700 28px ' + FONT; ctx.fillStyle = '#b0566f';
-    ctx.fillText(sub, W / 2, y + 92);
+    ctx.fillText(text, 0, y + 56);
+    ctx.font = '34px "Patrick Hand", ' + FONT; ctx.fillStyle = '#b0566f';
+    ctx.fillText(sub, 0, y + 104);
+    ctx.restore();
+  }
+
+  function tape(ctx, x, y, deg, color) {
+    ctx.save(); ctx.translate(x + 48, y + 14); ctx.rotate(deg * Math.PI / 180);
+    ctx.fillStyle = color; ctx.fillRect(-48, -14, 96, 28);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    for (var i = -48; i < 48; i += 14) ctx.fillRect(i, -14, 7, 28);
     ctx.restore();
   }
 

@@ -51,7 +51,7 @@
     story.snacks.forEach(function (s) { list.push(A + 'snacks/' + s.id + '.jpg'); });
     list.push(A + 'sprites/player-sit.webp');
     ['star-smile', 'sparkle', 'stars', 'hearts', 'flower', 'burst', 'sparkle-line', 'flower-line'].forEach(function (d) { list.push(A + 'doodles/' + d + '.svg'); });
-    ['bubble', 'bubble-you', 'tail', 'tail-you', 'tag', 'tag-on', 'tag-done', 'tag-gold', 'tag-rose', 'scallop', 'scallop-cream'].forEach(function (u) { list.push(A + 'ui/' + u + '.svg'); });
+    ['bubble', 'bubble-you', 'tail', 'tail-you', 'tag', 'tag-on', 'tag-done', 'tag-gold', 'tag-rose', 'scallop', 'scallop-cream', 'grain'].forEach(function (u) { list.push(A + 'ui/' + u + '.svg'); });
     return list;
   }
 
