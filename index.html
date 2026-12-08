@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>My Berry Best Friends</title>
+  <meta name="description" content="A cozy kawaii story game about small acts of self-care and friendship.">
+  <meta name="theme-color" content="#fbe7d4">
+  <link rel="icon" href="assets/friends/berry-face-smile.webp">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="is-title">
+    <!-- the scene: background + characters -->
+    <div id="stage" aria-hidden="true">
+      <img id="bg" alt="" draggable="false">
+      <div id="player" class="actor"></div>
+      <div id="friend" class="actor is-hidden"></div>
+      <div id="fx"></div>
+    </div>
+
+    <!-- top bar: progress + menu -->
+    <header id="topbar">
+      <ol id="progress" aria-label="Cozy moments"></ol>
+      <button id="menuBtn" class="btn btn-small" type="button" aria-haspopup="dialog">Menu</button>
+    </header>
+
+    <!-- one dialogue bubble at a time; click it to continue -->
+    <section id="talk" aria-label="Story">
+      <button id="bubble" type="button" class="is-hidden" aria-live="polite">
+        <img id="portrait" alt="" draggable="false">
+        <span class="bubble-body">
+          <span id="speaker"></span>
+          <span id="line"></span>
+        </span>
+        <span id="nextHint" aria-hidden="true">&#9656;</span>
+      </button>
+      <div id="choices" role="group" aria-label="Choices"></div>
+    </section>
+
+    <!-- pop-up panels (name, hair, outfit, snack, keepsake, menu) -->
+    <div id="panelWrap" class="is-hidden">
+      <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+        <h2 id="panelTitle"></h2>
+        <div id="panelBody"></div>
+        <div id="panelFoot"></div>
+      </div>
+    </div>
+
+    <!-- final keepsake -->
+    <section id="final" class="is-hidden" aria-label="Your keepsake">
+      <figure id="postcard"></figure>
+      <div id="finalActions">
+        <button class="btn" id="downloadBtn" type="button">Download picture</button>
+        <button class="btn" id="shareBtn" type="button">Share</button>
+        <button class="btn btn-soft" id="editBtn" type="button">Change picture</button>
+        <button class="btn btn-soft" id="restartBtn" type="button">Restart</button>
+        <button class="btn btn-soft" id="exitBtn" type="button">Exit</button>
+      </div>
+    </section>
+
+    <!-- title / menu screen -->
+    <section id="title" aria-labelledby="gameTitle">
+      <div class="title-card">
+        <h1 id="gameTitle">My Berry Best Friends</h1>
+        <p id="tagline"></p>
+        <button class="btn btn-big" id="startBtn" type="button" disabled>Loading&hellip;</button>
+        <p id="loadNote" class="small"></p>
+      </div>
+    </section>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="data/config.js"></script>
+  <script src="data/story.js"></script>
+  <script src="js/look.js"></script>
+  <script src="js/keepsake.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
