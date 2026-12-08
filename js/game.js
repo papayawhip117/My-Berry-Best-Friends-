@@ -8,6 +8,7 @@
   var L = window.BerryLook;
   var K = window.BerryKeepsake;
   var ACTIVITIES = Object.keys(S.activities);
+  var DOODLES = ['sparkle', 'hearts', 'star-smile', 'stars', 'burst', 'flower'];
   var MOOD_FACES = ['unsure', 'curious', 'smile', 'happy', 'happy'];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -62,11 +63,29 @@
     node.style.top = (groundY - ch * L.SPRITE.ground / L.SPRITE.h) + 'px';
   }
 
+  function placeCloset() {
+    var ui = $('closetUI');
+    if (ui.classList.contains('is-hidden')) return;
+    var ch = view.ch;
+    var left = parseFloat(el.player.style.left), top = parseFloat(el.player.style.top), w = parseFloat(el.player.style.width);
+    var cx = left + w / 2, dx = Math.max(ch * 0.3, 52);
+    var rows = { top: top + ch * 0.6, bot: top + ch * 0.76 };
+    [['topPrev', -1, 'top'], ['topNext', 1, 'top'], ['botPrev', -1, 'bot'], ['botNext', 1, 'bot']].forEach(function (a) {
+      var b = $(a[0]);
+      b.style.left = (cx + a[1] * dx) + 'px';
+      b.style.top = rows[a[2]] + 'px';
+    });
+    var tag = $('closetTag');
+    tag.style.left = cx + 'px';
+    tag.style.top = (top + ch * L.SPRITE.ground / L.SPRITE.h + 8) + 'px';
+  }
+
   function placeActors() {
     var sc = L.SCENES[state ? state.scene : 'garden'];
     var alone = !state || !state.friendShown;
     placeActor(el.player, alone && state && state.scene !== 'closet' ? -0.05 : sc.player, sc.ground);
     placeActor(el.friend, sc.friend, sc.friendGround);
+    placeCloset();
   }
 
   // ------------------------------------------------------------------ drawing the scene
@@ -123,7 +142,9 @@
     for (var i = 0; i < (n || 7); i++) {
       var sp = document.createElement('span');
       sp.className = 'sparkle';
-      sp.textContent = i % 3 === 0 ? '♥' : '✦';
+      var d = document.createElement('img'); d.alt = '';
+      d.src = 'assets/doodles/' + DOODLES[i % DOODLES.length] + '.svg';
+      sp.appendChild(d);
       sp.style.left = (r.left - s.left + r.width * (0.3 + Math.random() * 0.4)) + 'px';
       sp.style.top = (r.top - s.top + r.height * (0.15 + Math.random() * 0.5)) + 'px';
       sp.style.animationDelay = (i * 0.09) + 's';
@@ -143,6 +164,8 @@
     el.bubble.className = 'who-' + who + (opts.auto ? ' is-auto' : '');
     el.speaker.textContent = who === 'narrator' ? '' : fill(S.speakers[who].name);
     el.line.textContent = fill(text);
+    var deco = el.bubble.querySelector('.deco-a');
+    deco.style.transform = 'rotate(' + (Math.random() * 30 - 18).toFixed(0) + 'deg)';
     if (who === 'friend') { el.portrait.src = L.portrait(mood); el.portrait.hidden = false; }
     else el.portrait.hidden = true;
     // restart the little pop-in animation
@@ -159,7 +182,7 @@
 
   el.bubble.addEventListener('click', function () { if (advance) advance(); });
 
-  function showChoices(options) {
+  function showChoices(options, noFocus) {
     return new Promise(function (resolve) {
       el.choices.innerHTML = '';
       el.bubble.classList.add('has-choices');
@@ -174,7 +197,7 @@
         b.appendChild(document.createTextNode(fill(opt.label)));
         b.addEventListener('click', function () { el.choices.innerHTML = ''; resolve(opt); });
         el.choices.appendChild(b);
-        if (i === 0) setTimeout(function () { if (!panelOpen()) b.focus({ preventScroll: true }); }, 30);
+        if (i === 0 && !noFocus) setTimeout(function () { if (!panelOpen()) b.focus({ preventScroll: true }); }, 30);
       });
     });
   }
@@ -247,13 +270,19 @@
     return setScene(state.scene === 'closet' || state.scene === 'spa' ? 'garden' : state.scene).then(function () {
       var lines = S.scripts.hubLines;
       var n = doneCount();
-      var text = n === 0 ? lines.first : n === ACTIVITIES.length ? lines.allDone : lines.again;
-      showBubble('friend', text, n === ACTIVITIES.length ? 'joy' : 'smile', { auto: true });
-      var opts = ACTIVITIES.map(function (a) {
+      var everyday = ACTIVITIES.filter(function (a) { return !S.activities[a].last; });
+      var allDone = everyday.every(function (a) { return state.done[a]; });
+      var text = n === 0 ? lines.first : allDone ? lines.allDone : lines.again;
+      showBubble('friend', text, allDone ? 'joy' : 'smile', { auto: true });
+      // everyday activities first; the outfit is the last step and leads to the picnic
+      var opts = ACTIVITIES.filter(function (a) { return !S.activities[a].last; }).map(function (a) {
         var act = S.activities[a];
         return { label: act.label + (state.done[a] ? ' ' + lines.repeat : ''), go: act.script, icon: act.icon, cls: state.done[a] ? 'is-done' : '' };
       });
-      opts.push({ label: lines.keepsake, go: 'keepsake', icon: 'flower', cls: 'choice-keepsake' });
+      ACTIVITIES.filter(function (a) { return S.activities[a].last; }).forEach(function (a) {
+        var act = S.activities[a];
+        opts.push({ label: act.label, go: act.script, icon: act.icon, cls: 'choice-keepsake' });
+      });
       return showChoices(opts).then(function (opt) { state.inHub = false; return opt.go; });
     });
   }
@@ -298,6 +327,7 @@
     el.panelBody.innerHTML = '';
     el.panelFoot.innerHTML = '';
     el.panel.className = opts.cls || '';
+    $('panelShell').className = 'panel-shell ' + (opts.cls || '');
     build(el.panelBody);
     el.panelWrap.classList.remove('is-hidden');
     app.classList.add('panel-open');
@@ -435,34 +465,43 @@
     },
 
     outfit: function () {
-      var look = Object.assign({}, state.look);
-      var prev, bottoms;
-      return openPanel('Pick an outfit', function (body) {
-        prev = dollPreview(body, function () { return look; }, function () { return state.face; });
-        section(body, 'Tops');
-        optionGrid(body, S.tops, function () { return look.top; }, function (id) { look.top = id; prev.update(); syncBottoms(); }, function (b, it) {
-          if (it.id === 'dress' || it.id === 'tank') {
-            var w = document.createElement('span'); w.className = 'body-thumb';
-            thumbImg(w, 'assets/doll/body-' + (it.id === 'dress' ? 'dress' : 'base') + '.webp');
-            b.appendChild(w);
-          } else thumbImg(b, L.cloth(it.id), 'cloth-thumb');
-        }, 'Tops');
-        section(body, 'Bottoms');
-        bottoms = optionGrid(body, S.bottoms, function () { return look.bottom; }, function (id) { look.bottom = id; prev.update(); }, function (b, it) {
-          thumbImg(b, L.cloth(it.id), 'cloth-thumb');
-        }, 'Bottoms');
-        function syncBottoms() {
-          var dress = look.top === 'dress';
-          bottoms.classList.toggle('is-disabled', dress);
-          Array.prototype.forEach.call(bottoms.children, function (b) { b.disabled = dress; });
-        }
-        syncBottoms();
-      }, [
-        { label: 'Back', cls: 'btn-soft', value: 'back', back: true },
-        { label: 'Feels like me!', cls: 'btn-primary', value: 'ok' },
-      ], { cls: 'panel-wide' }).then(function (v) {
-        if (v !== 'ok') return 'hub';
-        state.look.top = look.top; state.look.bottom = look.bottom; drawPlayer();
+      // No panel here: arrows beside the player switch tops and bottoms, so the closet stays in view.
+      var before = Object.assign({}, state.look);
+      var ui = $('closetUI');
+      if (state.pose !== 'stand') { state.pose = 'stand'; drawPlayer(); }
+      function cycle(list, cur, d) {
+        var ids = list.map(function (x) { return x.id; });
+        return ids[(ids.indexOf(cur) + d + ids.length) % ids.length];
+      }
+      function label(list, id) { return list.filter(function (x) { return x.id === id; })[0].label; }
+      function sync() {
+        var dress = state.look.top === 'dress';
+        $('botPrev').disabled = dress; $('botNext').disabled = dress;
+        $('closetTag').textContent = label(S.tops, state.look.top) + (dress ? '' : ' + ' + label(S.bottoms, state.look.bottom));
+        drawPlayer();
+      }
+      function change(part, d) {
+        if (part === 'top') state.look.top = cycle(S.tops, state.look.top, d);
+        else state.look.bottom = cycle(S.bottoms, state.look.bottom, d);
+        sync(); sparkle(el.player, 3);
+      }
+      var handlers = {
+        topPrev: function () { change('top', -1); }, topNext: function () { change('top', 1); },
+        botPrev: function () { change('bottom', -1); }, botNext: function () { change('bottom', 1); },
+      };
+      Object.keys(handlers).forEach(function (k) { $(k).onclick = handlers[k]; });
+      ui.classList.remove('is-hidden');
+      app.classList.add('in-closet');
+      sync(); placeCloset();
+      setTimeout(function () { $('topNext').focus({ preventScroll: true }); }, 60);
+      var lines = S.closet;
+      return showChoices([
+        { label: lines.back, value: 'back' },
+        { label: lines.done, value: 'ok', cls: 'choice-keepsake' },
+      ], true).then(function (opt) {
+        ui.classList.add('is-hidden');
+        app.classList.remove('in-closet');
+        if (opt.value !== 'ok') { state.look = before; drawPlayer(); return 'hub'; }
       });
     },
 
@@ -636,6 +675,7 @@
     if (panelClose) { var c = panelClose; panelClose = null; el.panelWrap.classList.add('is-hidden'); app.classList.remove('panel-open'); }
     hideFinal(); hideBubble(); el.choices.innerHTML = '';
     el.fx.innerHTML = '';
+    $('closetUI').classList.add('is-hidden'); app.classList.remove('in-closet');
     state = freshState();
     el.bg.removeAttribute('src');
     drawPlayer(); drawFriend(); drawProgress(); layout();

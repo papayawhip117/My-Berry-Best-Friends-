@@ -37,8 +37,9 @@ window.BERRY_STORY = {
   activities: {
     teeth: { label: 'Brush teeth', icon: 'teeth', script: 'teeth' },
     hair: { label: 'Wash & style hair', icon: 'hair', script: 'hair' },
-    outfit: { label: 'Pick an outfit', icon: 'outfit', script: 'outfit' },
     snack: { label: 'Snack pause', icon: 'snack', script: 'snack' },
+    // The outfit always comes last: it leads straight into the ending picnic and picture.
+    outfit: { label: 'Get dressed for the picnic', icon: 'outfit', script: 'outfit', last: true },
   },
 
   hairstyles: [
@@ -60,6 +61,9 @@ window.BERRY_STORY = {
     { id: 'skirt', label: 'Twirly skirt' },
     { id: 'gingham', label: 'Gingham shorts' },
   ],
+  // Closet buttons (the arrows beside the character switch tops and bottoms).
+  closet: { done: 'Feels like me!', back: 'Back' },
+
   snacks: [
     { id: 'berries', label: 'Berry bowl' },
     { id: 'apples', label: 'Apple slices' },
@@ -124,9 +128,9 @@ window.BERRY_STORY = {
       { hub: true },
     ],
     hubLines: {
-      first: 'What sounds nice to start with? You can pick anything, or skip things.',
+      first: 'What sounds nice to start with? You can pick anything, or skip things. When you\u2019re ready, we\u2019ll get dressed for a picnic!',
       again: 'What would you like to do next?',
-      allDone: 'We did so many cozy things! Want to make a little picture together?',
+      allDone: 'We did so many cozy things! Want to get dressed for our picnic?',
       keepsake: 'Make a keepsake picture',
       repeat: '(again)',
     },
@@ -179,12 +183,12 @@ window.BERRY_STORY = {
 
     outfit: [
       { scene: 'closet' },
-      { say: 'friend', mood: 'smile', text: 'Pick whatever feels comfy or makes you smile.' },
+      { say: 'friend', mood: 'smile', text: 'Pick whatever feels comfy or makes you smile. Tap the arrows to try things on!', auto: true },
       { picker: 'outfit' },
       { done: 'outfit' },
       { say: 'friend', mood: 'joy', text: 'I love seeing you choose what feels like you.' },
-      { affirm: true },
-      { go: 'hub' },
+      { say: 'friend', mood: 'joy', text: 'Now let\u2019s go have our picnic!' },
+      { go: 'keepsake' },
     ],
 
     snack: [

@@ -45,7 +45,9 @@
     var face = FACE[sel.pose] || 'smile';
     var srcs = [L.bg(sel.scene)].concat(L.playerLayers(sel.look, face));
     var friendSrcs = sel.friends.map(function (f) { return L.friend(f, 'wave'); });
-    return Promise.all(srcs.concat(friendSrcs).map(img)).then(function (images) {
+    var doodles = Promise.all(DOODLES.map(function (d) { return img('assets/doodles/' + d[0] + '.svg').catch(function () { return null; }); }));
+    return Promise.all([Promise.all(srcs.concat(friendSrcs).map(img)), doodles]).then(function (both) {
+      var images = both[0], stickers = both[1];
       ctx.drawImage(images[0], 0, 0, W, H);
       var layers = images.slice(1, srcs.length);
       var friends = images.slice(srcs.length);
@@ -75,27 +77,28 @@
         ctx.restore();
       }
       layers.forEach(function (im) { drawChar(ctx, im, W / 2, ground - lift); });
-      sparkles(ctx);
+      sparkles(ctx, stickers);
       caption(ctx, sel.caption, sel.subcaption);
       frame(ctx);
       return canvas;
     });
   }
 
-  function sparkles(ctx) {
-    var pts = [[0.12, 0.2, 22], [0.88, 0.16, 26], [0.8, 0.34, 14], [0.2, 0.36, 14], [0.66, 0.24, 16]];
-    ctx.save();
-    pts.forEach(function (p) {
-      var x = p[0] * W, y = p[1] * H, r = p[2];
-      ctx.fillStyle = '#fff8e6'; ctx.strokeStyle = '#e7a23c'; ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (var k = 0; k < 8; k++) {
-        var a = k * Math.PI / 4, rr = k % 2 ? r * 0.38 : r;
-        ctx.lineTo(x + Math.cos(a - Math.PI / 2) * rr, y + Math.sin(a - Math.PI / 2) * rr);
-      }
-      ctx.closePath(); ctx.fill(); ctx.stroke();
+  // doodle stickers: [file, x, y (fractions of the picture), size, rotation in degrees]
+  var DOODLES = [
+    ['star-smile', 0.075, 0.13, 120, -14], ['sparkle', 0.93, 0.12, 110, 8], ['hearts', 0.08, 0.5, 96, -8],
+    ['flower', 0.925, 0.46, 92, 12], ['stars', 0.24, 0.2, 84, 0], ['sparkle-line', 0.76, 0.2, 80, -6],
+  ];
+
+  function sparkles(ctx, stickers) {
+    stickers.forEach(function (im, i) {
+      if (!im) return;
+      var d = DOODLES[i];
+      ctx.save();
+      ctx.translate(d[1] * W, d[2] * H); ctx.rotate(d[4] * Math.PI / 180);
+      ctx.drawImage(im, -d[3] / 2, -d[3] / 2, d[3], d[3]);
+      ctx.restore();
     });
-    ctx.restore();
   }
 
   function caption(ctx, text, sub) {

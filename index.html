@@ -19,6 +19,15 @@
       <div id="fx"></div>
     </div>
 
+    <!-- closet: arrows beside the character to switch clothes -->
+    <div id="closetUI" class="is-hidden" role="group" aria-label="Outfit">
+      <button type="button" class="arrow" id="topPrev" aria-label="Previous top">&#9664;</button>
+      <button type="button" class="arrow" id="topNext" aria-label="Next top">&#9654;</button>
+      <button type="button" class="arrow" id="botPrev" aria-label="Previous bottoms">&#9664;</button>
+      <button type="button" class="arrow" id="botNext" aria-label="Next bottoms">&#9654;</button>
+      <span class="closet-tag" id="closetTag" aria-live="polite"></span>
+    </div>
+
     <!-- top bar: progress + menu -->
     <header id="topbar">
       <ol id="progress" aria-label="Cozy moments"></ol>
@@ -34,16 +43,23 @@
           <span id="line"></span>
         </span>
         <span id="nextHint" aria-hidden="true">&#9656;</span>
+        <img class="deco deco-a" src="assets/doodles/star-smile.svg" alt="">
+        <img class="deco deco-b" src="assets/doodles/sparkle.svg" alt="">
       </button>
       <div id="choices" role="group" aria-label="Choices"></div>
     </section>
 
     <!-- pop-up panels (name, hair, outfit, snack, keepsake, menu) -->
     <div id="panelWrap" class="is-hidden">
-      <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
-        <h2 id="panelTitle"></h2>
-        <div id="panelBody"></div>
-        <div id="panelFoot"></div>
+      <div class="panel-shell" id="panelShell">
+        <img class="deco deco-a" src="assets/doodles/hearts.svg" alt="">
+        <img class="deco deco-b" src="assets/doodles/stars.svg" alt="">
+        <img class="deco deco-c" src="assets/doodles/sparkle-line.svg" alt="">
+        <div id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+          <h2 id="panelTitle"></h2>
+          <div id="panelBody"></div>
+          <div id="panelFoot"></div>
+        </div>
       </div>
     </div>
 
@@ -62,6 +78,10 @@
     <!-- title / menu screen -->
     <section id="title" aria-labelledby="gameTitle">
       <div class="title-card">
+        <img class="deco deco-a" src="assets/doodles/star-smile.svg" alt="">
+        <img class="deco deco-b" src="assets/doodles/flower.svg" alt="">
+        <img class="deco deco-c" src="assets/doodles/hearts.svg" alt="">
+        <img class="deco deco-d" src="assets/doodles/sparkle.svg" alt="">
         <h1 id="gameTitle">My Berry Best Friends</h1>
         <p id="tagline"></p>
         <button class="btn btn-big" id="startBtn" type="button" disabled>Loading&hellip;</button>
