@@ -758,7 +758,6 @@
 
   document.title = S.title;
   $('gameTitle').textContent = S.title;
-  $('tagline').textContent = S.tagline;
   state = freshState();
   drawPlayer(); drawProgress();
   el.bg.src = L.bg('garden'); app.dataset.scene = 'garden';

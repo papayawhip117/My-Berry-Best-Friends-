@@ -276,7 +276,6 @@ button:focus:not(:focus-visible) { outline: none; }
   filter: drop-shadow(0 10px 18px rgba(107, 47, 63, .22));
 }
 #gameTitle { margin: 0; font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 900; color: var(--rose); line-height: 1.05; text-shadow: 0 3px 0 #fff; }
-#tagline { margin: 8px 0 18px; font-weight: 700; }
 .is-title #player { opacity: 1; }
 
 /* ------------------------------------------------------------ final keepsake */
@@ -532,7 +531,6 @@ body { font-family: var(--hand); color: var(--ink); }
 /* ---------- title card */
 .title-card { background: var(--p-dots-pink) padding-box; }
 #gameTitle { font-family: var(--bubbly); font-weight: 800; color: #d0607f; text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(107, 47, 63, .15); letter-spacing: .01em; }
-#tagline { font-family: var(--hand); font-size: 1.3rem; font-weight: 400; }
 .title-card .washi-a { top: -16px; left: 40px; transform: rotate(-6deg); }
 .title-card .washi-b { top: -14px; right: 60px; transform: rotate(5deg); background: var(--tape-mint); }
 #loadNote { font-family: var(--hand); }
@@ -573,9 +571,8 @@ body { font-family: var(--hand); color: var(--ink); }
 .is-title #player, .is-title #friend, .is-title #topbar { visibility: hidden; }
 .title-spread { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(860px, 100%); padding: 18px 0 8px; }
 .title-card { transform: rotate(-1.2deg); max-width: 560px; }
-.title-kicker { margin: 0; font-family: var(--hand); font-size: 1.3rem; color: #b0566f; }
 #gameTitle { font-size: clamp(2.3rem, 7vw, 3.8rem); }
-#startBtn { margin-top: 2px; font-size: 1.7rem; transform: rotate(1deg); }
+#startBtn { margin-top: 18px; font-size: 1.7rem; transform: rotate(1deg); }
 #startBtn:not(:disabled) { animation: wiggle 2.8s ease-in-out infinite; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(1deg); } 86% { transform: rotate(-3deg) scale(1.04); } 92% { transform: rotate(3deg) scale(1.04); } }
 .title-cast { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: clamp(8px, 2vw, 22px); flex-wrap: wrap; }
@@ -590,7 +587,6 @@ body { font-family: var(--hand); color: var(--ink); }
 .polaroid.p2 { transform: rotate(3deg) translateY(-6px); } .polaroid.p2 img { background: var(--p-dots-pink); }
 .polaroid.p3 { transform: rotate(-2deg) translateY(4px); } .polaroid.p3::before { background: var(--tape-lilac); }
 .polaroid.p4 { transform: rotate(4deg); } .polaroid.p4 img { background: var(--p-stripes-mint); } .polaroid.p4::before { background: var(--tape-mint); }
-.title-byline { margin: 0; font-family: var(--hand); font-size: 1.15rem; color: var(--ink); background: var(--tape-lilac); padding: 2px 16px; transform: rotate(-1.5deg); clip-path: polygon(0 10%, 4% 0, 96% 0, 100% 10%, 100% 90%, 96% 100%, 4% 100%, 0 90%); }
 .title-spread > .deco { width: 52px; height: 52px; }
 .title-spread .deco-e { left: 2%; top: 46%; } .title-spread .deco-f { right: 3%; top: 40%; }
 .title-spread .deco-g { left: 8%; bottom: 4%; } .title-spread .deco-h { right: 9%; bottom: 2%; }
@@ -603,16 +599,15 @@ body { font-family: var(--hand); color: var(--ink); }
   .title-spread { gap: 10px; padding: 0; }
   .polaroid { width: 84px; } .polaroid span { font-size: 1rem; }
   .title-cast { flex-wrap: nowrap; }
-  .title-byline, .title-spread > .deco { display: none; }
+  .title-spread > .deco { display: none; }
 }
 
 #crew .actor.enter { animation: hopIn .65s cubic-bezier(.3, 1.4, .5, 1) both; }
 .is-final #crew { visibility: hidden; }
 @media (max-height: 520px) and (orientation: landscape) {
-  .title-kicker, #tagline { display: none; }
-  #gameTitle { font-size: 1.9rem; white-space: nowrap; }
-  .title-card { max-width: none; padding: 0 16px; border-width: 20px; border-image-width: 20px; }
-  #startBtn { font-size: 1.3rem; }
+  #gameTitle { font-size: 1.75rem; margin-top: 6px; }
+  .title-card { max-width: 380px; padding: 4px 26px 10px; border-width: 20px; border-image-width: 20px; }
+  #startBtn { font-size: 1.3rem; margin-top: 8px; }
   .polaroid { width: 74px; padding: 5px 5px 2px; }
   .in-closet #choices { position: absolute; top: calc(100vh - 140px); left: -120px; flex-direction: column; align-items: stretch; }
 }
