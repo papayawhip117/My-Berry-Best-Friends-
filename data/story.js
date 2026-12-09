@@ -21,7 +21,6 @@
  */
 window.BERRY_STORY = {
   title: 'My Berry Best Friends',
-  tagline: 'A cozy little day of self-care and friendship',
 
   speakers: {
     berry: { name: 'Berry' },
@@ -80,9 +79,9 @@ window.BERRY_STORY = {
     { id: 'closet', label: 'Closet' },
   ],
   poses: [
-    { id: 'smile', label: 'Soft smile' },
-    { id: 'happy', label: 'Big happy' },
-    { id: 'hop', label: 'Little hop' },
+    { id: 'smile', label: 'Smile' },
+    { id: 'happy', label: 'Happy' },
+    { id: 'hop', label: 'Hop' },
     { id: 'peaceful', label: 'Peaceful' },
   ],
   friends: [
