@@ -31,7 +31,7 @@
   }
 
   function friend(id, pose) { return A + 'friends/' + id + '-' + (pose || 'stand') + '.webp'; }
-  function portrait(mood) { return A + 'friends/berry-face-' + (mood || 'smile') + '.webp'; }
+  function portrait(id, mood) { return A + 'friends/' + (id || 'berry') + '-face-' + (mood || 'smile') + '.webp'; }
   function frame(anim, i) { return A + 'anim/' + anim + '-' + i + '.webp'; }
 
   function allAssets(story) {
@@ -45,8 +45,10 @@
     story.hairstyles.forEach(function (h) {
       ['sleepy', 'unsure', 'curious', 'smile', 'happy'].forEach(function (f) { list.push(A + 'doll/head-' + h.id + '-' + f + '.webp'); });
     });
-    story.friends.forEach(function (f) { list.push(friend(f.id, 'stand'), friend(f.id, 'wave')); });
-    ['calm', 'think', 'smile', 'joy'].forEach(function (m) { list.push(portrait(m)); });
+    story.friends.forEach(function (f) {
+      list.push(friend(f.id, 'stand'), friend(f.id, 'wave'));
+      ['calm', 'think', 'smile', 'joy'].forEach(function (m) { list.push(portrait(f.id, m)); });
+    });
     for (var i = 1; i <= 6; i++) list.push(frame('teeth', i), frame('wash', i));
     story.snacks.forEach(function (s) { list.push(A + 'snacks/' + s.id + '.jpg'); });
     list.push(A + 'sprites/player-sit.webp');
