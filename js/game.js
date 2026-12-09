@@ -574,10 +574,6 @@
     };
   }
 
-  function shareState() {
-    return { adjective: state.adjective, fruit: state.fruit, look: state.look, pose: state.keep.pose, scene: state.keep.scene, friends: state.keep.friends };
-  }
-
   var finalCanvas = document.createElement('canvas');
 
   function showFinal(shared) {
@@ -594,7 +590,6 @@
       el.final.classList.remove('is-hidden');
       $('editBtn').hidden = !!shared;
       $('restartBtn').textContent = shared ? 'Play your own cozy day' : 'Restart';
-      if (!shared) history.replaceState(null, '', '?' + K.encode(S, shareState()));
       var lines = shared ? [S.ending.sharedIntro] : S.ending.lines;
       var id = runId;
       return lines.reduce(function (p, line, i) {
@@ -611,37 +606,55 @@
     el.final.classList.add('is-hidden');
   }
 
-  function download() {
-    try {
-      finalCanvas.toBlob(function (blob) {
-        if (!blob) return toast('Sorry, the picture could not be saved.');
-        var a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = S.ending.downloadName;
-        document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-      }, 'image/png');
-    } catch (e) {
-      // Browsers block saving pictures when the game is opened straight from a file.
-      toast('To save pictures, open the game from a web server (see README).');
-    }
+  function pictureBlob() {
+    return new Promise(function (resolve) {
+      try { finalCanvas.toBlob(resolve, 'image/png'); } catch (e) { resolve(null); }
+    });
   }
+
+  function saveBlob(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = S.ending.downloadName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  function download() {
+    pictureBlob().then(function (blob) {
+      // Browsers block saving pictures when the game is opened straight from a file.
+      if (!blob) return toast(location.protocol === 'file:' ? 'To save pictures, open the game from a web server (see README).' : 'Sorry, the picture could not be saved.');
+      saveBlob(blob);
+    });
+  }
+
+  // Share sends just the keepsake picture, with an invite and a link to the game's start
+  // (not to this picture's screen). Where a device can't share files, the picture is saved
+  // and the invite is copied instead.
+  function gameUrl() { return location.origin + location.pathname; }
 
   function shareLink() {
-    var url = location.origin + location.pathname + '?' + K.encode(S, shareState());
-    if (location.protocol === 'file:') url = location.href.split('?')[0] + '?' + K.encode(S, shareState());
-    var data = { title: S.ending.shareTitle, text: S.ending.shareText, url: url };
-    if (navigator.share && /^https?:/.test(location.protocol)) {
-      navigator.share(data).catch(function (err) { if (err && err.name !== 'AbortError') copy(url); });
-    } else copy(url);
+    var invite = S.ending.shareText + ' ' + gameUrl();
+    pictureBlob().then(function (blob) {
+      if (!blob) return copy(invite);
+      var file = new File([blob], S.ending.downloadName, { type: 'image/png' });
+      var data = { files: [file], title: S.ending.shareTitle, text: invite };
+      if (navigator.canShare && navigator.share && navigator.canShare(data)) {
+        return navigator.share(data).catch(function (err) {
+          if (err && err.name !== 'AbortError') { saveBlob(blob); copy(invite); }
+        });
+      }
+      saveBlob(blob); copy(invite);
+    });
   }
 
-  function copy(url) {
-    var done = function () { toast(S.ending.linkCopied); };
+  function copy(text) {
+    var done = function () { toast(S.ending.shareFallback, 5000); };
+    var fail = function () { toast(S.ending.linkFailed + ' ' + text, 9000); };
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(url).then(done, function () { fallbackCopy(url) ? done() : toast(S.ending.linkFailed + ' ' + url, 8000); });
-    } else if (fallbackCopy(url)) done();
-    else toast(S.ending.linkFailed + ' ' + url, 8000);
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text) ? done() : fail(); });
+    } else if (fallbackCopy(text)) done();
+    else fail();
   }
 
   function fallbackCopy(text) {

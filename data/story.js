@@ -119,9 +119,9 @@ window.BERRY_STORY = {
       { choose: [
         { label: 'Maybe a little… I’m feeling kind of droopy.', reply: true },
         { label: 'I’m not sure yet.', reply: true },
-        { label: 'Okay, but let’s go slow.', reply: true },
+        { label: 'Okay, I’d like that!', reply: true },
       ] },
-      { say: 'friend', mood: 'smile', text: 'Of course. We can take it one tiny step at a time.' },
+      { say: 'friend', mood: 'smile', text: 'That’s okay. We’ll have a sweet little day together.' },
       { say: 'friend', mood: 'joy', text: 'Come on, let\u2019s go meet my friends! They\u2019re all so nice.' },
       { go: 'teeth' },
     ],
@@ -248,10 +248,11 @@ window.BERRY_STORY = {
     caption: '{nickname} & friends',
     subcaption: 'a cozy berry day',
     downloadName: 'my-berry-best-friends.png',
+    // Share sends only the picture, plus this invite and a link to the game's start.
     shareTitle: 'My Berry Best Friends',
-    shareText: 'Here’s my cozy berry day keepsake!',
-    linkCopied: 'Link copied!',
-    linkFailed: 'Here’s your link:',
+    shareText: 'Spend a day with your very own berry best friends!',
+    shareFallback: 'Picture saved! The invite and game link are copied, ready to paste.',
+    linkFailed: 'Picture saved! Share it with this invite:',
     sharedIntro: 'Someone shared a cozy berry keepsake with you!',
   },
 };

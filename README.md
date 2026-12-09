@@ -34,7 +34,7 @@ the keepsake picture from `file://` pages, so use a local server to test **Downl
 | `data/config.js` | Site settings. `exitUrl` is where **Exit** goes (empty = back to the title menu). |
 | `js/game.js` | Story runner, panels, keepsake screen, restart and exit |
 | `js/look.js` | Which image layers make up the player, and where characters stand in each scene |
-| `js/keepsake.js` | Draws the keepsake picture and reads/writes share links |
+| `js/keepsake.js` | Draws the keepsake picture (and still opens older picture links) |
 | `css/style.css` | All styling |
 | `assets/` | Game-ready art cut from the original sheets (see below) |
 | `assets/fonts/` | Patrick Hand and Sniglet, bundled so the game works offline (SIL Open Font License, files included) |
@@ -61,13 +61,13 @@ pip install numpy scipy pillow
 python3 tools/build_assets.py "/path/to/My Berry Best Friends"
 ```
 
-## Share links
+## Sharing
 
-**Share** uses the browser's share panel when there is one, otherwise it copies a link
-and shows "Link copied!". The link stores the choices in the address
-(`?keepsake=1&n=1-1&hair=bow&top=hoodie&...`), so opening it redraws the same picture with
-no server. Names are stored as positions in the nickname lists, so a link cannot carry
-other text.
+**Share** sends just the keepsake picture (a PNG) through the device's share panel, with the
+invite "Spend a day with your very own berry best friends!" and a link to the game's start
+page. Where a browser can't share files (most desktop browsers), the picture is saved and
+the invite with the link is copied, ready to paste. The share text lives in `data/story.js`
+(`ending.shareText`).
 
 ## Papaya's Corner
 
