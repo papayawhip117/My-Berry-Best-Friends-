@@ -17,14 +17,17 @@
  *   { picker: 'name' | 'hair' | 'outfit' | 'snack' | 'keepsake' }   open a pop-up panel
  *   { play: 'teeth' | 'wash' }              play a sprite-sheet animation slowly
  *   { done: 'teeth' }                       mark an activity as cared for (moves a progress berry)
- *   { go: 'hub' }                           jump to another script
+ *   { go: 'hair' }                           jump to another script
  */
 window.BERRY_STORY = {
   title: 'My Berry Best Friends',
   tagline: 'A cozy little day of self-care and friendship',
 
   speakers: {
-    friend: { name: 'Berry' },
+    berry: { name: 'Berry' },
+    bunny: { name: 'Bunny' },
+    kitty: { name: 'Kitty' },
+    squirrel: { name: 'Squirrel' },
     you: { name: '{nickname}' },
   },
 
@@ -34,12 +37,12 @@ window.BERRY_STORY = {
     fruits: ['Strawberry', 'Peach', 'Blueberry', 'Raspberry', 'Cherry', 'Plum', 'Kiwi', 'Melon', 'Lemon', 'Blackberry', 'Mango', 'Grape'],
   },
 
+  // The cozy moments, in story order. Each fills a progress berry when it's done.
   activities: {
-    teeth: { label: 'Brush teeth', icon: 'teeth', script: 'teeth' },
-    hair: { label: 'Wash & style hair', icon: 'hair', script: 'hair' },
-    snack: { label: 'Snack pause', icon: 'snack', script: 'snack' },
-    // The outfit always comes last: it leads straight into the ending picnic and picture.
-    outfit: { label: 'Get dressed for the picnic', icon: 'outfit', script: 'outfit', last: true },
+    teeth: { label: 'Brush teeth' },
+    hair: { label: 'Wash & style hair' },
+    snack: { label: 'Snack pause' },
+    outfit: { label: 'Get dressed for the picnic' },
   },
 
   hairstyles: [
@@ -62,7 +65,7 @@ window.BERRY_STORY = {
     { id: 'gingham', label: 'Gingham shorts' },
   ],
   // Closet buttons (the arrows beside the character switch tops and bottoms).
-  closet: { done: 'Feels like me!', back: 'Back' },
+  closet: { done: 'Feels like me!', back: 'Keep what I have on' },
 
   snacks: [
     { id: 'berries', label: 'Berry bowl' },
@@ -120,27 +123,23 @@ window.BERRY_STORY = {
         { label: 'Okay, but let’s go slow.', reply: true },
       ] },
       { say: 'friend', mood: 'smile', text: 'Of course. We can take it one tiny step at a time.' },
-      { go: 'hub' },
+      { say: 'friend', mood: 'joy', text: 'Come on, let\u2019s go meet my friends! They\u2019re all so nice.' },
+      { go: 'teeth' },
     ],
 
-    // The activity menu. The game fills in the activity choices.
-    hub: [
-      { hub: true },
-    ],
-    hubLines: {
-      first: 'What sounds nice to start with? You can pick anything, or skip things. When you\u2019re ready, we\u2019ll get dressed for a picnic!',
-      again: 'What would you like to do next?',
-      allDone: 'We did so many cozy things! Want to get dressed for our picnic?',
-      keepsake: 'Make a keepsake picture',
-      repeat: '(again)',
-    },
+    // The story goes through the scenes in this order:
+    // intro (garden) -> teeth (spa, Bunny) -> hair (spa, Kitty) -> snack (picnic, Squirrel)
+    // -> outfit (closet, Berry) -> keepsake (picnic, everyone).
+    hubLines: { keepsake: 'Keepsake picture' },
 
     teeth: [
       { scene: 'spa' },
+      { friend: 'enter', who: 'bunny', pose: 'wave' },
+      { say: 'friend', mood: 'joy', text: 'Hi hi! I\u2019m Bunny, Berry\u2019s friend. I\u2019ll keep you company!' },
       { say: 'friend', mood: 'smile', text: 'A little fresh-and-clean moment. Want to give it a try?' },
       { choose: [
         { label: 'Okay, let’s try.', go: 'teethPlay' },
-        { label: 'Maybe later.', go: 'later' },
+        { label: 'Maybe not today.', go: 'teethSkip' },
       ] },
     ],
     teethPlay: [
@@ -149,11 +148,18 @@ window.BERRY_STORY = {
       { done: 'teeth' },
       { say: 'friend', mood: 'joy', text: 'You took a moment to care for yourself. That counts, {nickname}!' },
       { affirm: true },
-      { go: 'hub' },
+      { say: 'friend', mood: 'smile', text: 'My friend Kitty is just next door. Let\u2019s say hi!' },
+      { go: 'hair' },
+    ],
+    teethSkip: [
+      { say: 'friend', mood: 'smile', text: 'That\u2019s okay! My friend Kitty is just next door. Let\u2019s say hi!' },
+      { go: 'hair' },
     ],
 
     hair: [
       { scene: 'spa' },
+      { friend: 'enter', who: 'kitty', pose: 'wave' },
+      { say: 'friend', mood: 'joy', text: 'Mew! I\u2019m Kitty. Bubbles and brushing are my favorite things!' },
       { say: 'friend', mood: 'smile', text: 'Your hair can be messy, neat, fluffy, or anything in between. What sounds fun today?' },
       { choose: [
         { label: 'A warm, bubbly wash.', go: 'hairWash' },
@@ -172,17 +178,22 @@ window.BERRY_STORY = {
       { done: 'hair' },
       { say: 'friend', mood: 'joy', text: 'That style feels so you!' },
       { affirm: true },
-      { go: 'hub' },
+      { go: 'toSnack' },
     ],
     hairKeep: [
       { done: 'hair' },
       { say: 'friend', mood: 'smile', text: 'Fluffy and free is a lovely way to be.' },
       { affirm: true },
-      { go: 'hub' },
+      { go: 'toSnack' },
+    ],
+    toSnack: [
+      { say: 'friend', mood: 'joy', text: 'I think I smell snacks outside. Squirrel must be here!' },
+      { go: 'snack' },
     ],
 
     outfit: [
       { scene: 'closet' },
+      { friend: 'enter', who: 'berry', pose: 'stand' },
       { say: 'friend', mood: 'smile', text: 'Pick whatever feels comfy or makes you smile. Tap the arrows to try things on!', auto: true },
       { picker: 'outfit' },
       { done: 'outfit' },
@@ -193,6 +204,8 @@ window.BERRY_STORY = {
 
     snack: [
       { scene: 'picnic' },
+      { friend: 'enter', who: 'squirrel', pose: 'wave' },
+      { say: 'friend', mood: 'joy', text: 'Oh, hello! I\u2019m Squirrel. I brought some snacks to share!' },
       { say: 'friend', mood: 'smile', text: 'A snack can give your body a little fuel. Which one sounds cozy to you?' },
       { picker: 'snack' },
     ],
@@ -201,21 +214,28 @@ window.BERRY_STORY = {
       { done: 'snack' },
       { say: 'friend', mood: 'joy', text: 'You listened to what sounded good to you. That was a kind choice.' },
       { affirm: true },
-      { go: 'hub' },
+      { go: 'toOutfit' },
     ],
     snackSkip: [
-      { say: 'friend', mood: 'smile', text: 'That’s okay! Listening to your body is a kind choice too.' },
-      { go: 'hub' },
+      { say: 'friend', mood: 'smile', text: 'That\u2019s okay! Listening to your body is a kind choice too.' },
+      { go: 'toOutfit' },
     ],
-
-    later: [
-      { say: 'friend', mood: 'smile', text: 'That’s okay! We can come back to it anytime.' },
-      { go: 'hub' },
+    toOutfit: [
+      { say: 'friend', mood: 'joy', text: 'Let\u2019s all have a picnic together! Berry has the comfiest closet for getting ready.' },
+      { go: 'outfit' },
+    ],
+    outfitKeep: [
+      { say: 'friend', mood: 'smile', text: 'What you have on is perfect. Comfy is always in style!' },
+      { done: 'outfit' },
+      { go: 'keepsake' },
     ],
 
     keepsake: [
       { scene: 'picnic' },
-      { say: 'friend', mood: 'joy', text: 'Let’s make a little picture to remember today!' },
+      { friend: 'enter', who: 'berry', pose: 'wave' },
+      { crew: true },
+      { say: 'friend', mood: 'joy', text: 'Look, Bunny, Kitty and Squirrel all came to our picnic!' },
+      { say: 'friend', mood: 'smile', text: 'Let\u2019s make a little picture to remember today!' },
       { picker: 'keepsake' },
       { ending: true },
     ],

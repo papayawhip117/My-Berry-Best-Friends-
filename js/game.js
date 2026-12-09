@@ -28,9 +28,9 @@
       adjective: S.nickname.adjectives[0], fruit: S.nickname.fruits[1],
       look: { hair: 'messy', top: 'dress', bottom: 'shorts' },
       face: 'sleepy', pose: 'sit', scene: 'garden',
-      friendShown: false, friendPose: 'stand',
-      done: {}, affirm: 0, metFriend: false, inHub: false,
-      keep: { pose: 'happy', friends: ['berry'], scene: 'picnic' },
+      friendShown: false, friendPose: 'stand', friendId: 'berry',
+      done: {}, affirm: 0, metFriend: false,
+      keep: { pose: 'happy', friends: S.friends.map(function (f) { return f.id; }), scene: 'picnic' },
     };
   }
   var runId = 0;            // bumps on restart, so a running script stops
@@ -68,8 +68,10 @@
     if (ui.classList.contains('is-hidden')) return;
     var ch = view.ch;
     var left = parseFloat(el.player.style.left), top = parseFloat(el.player.style.top), w = parseFloat(el.player.style.width);
-    var cx = left + w / 2, dx = Math.max(ch * 0.3, 52);
-    var rows = { top: top + ch * 0.6, bot: top + ch * 0.76 };
+    // rows and spacing come from the doll layers: tops span y 249-347 and bottoms 311-380
+    // on the 480px sprite canvas, and the torso is centred 3px right of the canvas centre
+    var cx = left + w / 2 + ch * 3 / 480, dx = Math.max(ch * 0.27, 74);
+    var rows = { top: top + ch * 0.62, bot: top + ch * 0.735 };
     [['topPrev', -1, 'top'], ['topNext', 1, 'top'], ['botPrev', -1, 'bot'], ['botNext', 1, 'bot']].forEach(function (a) {
       var b = $(a[0]);
       b.style.left = (cx + a[1] * dx) + 'px';
@@ -85,6 +87,10 @@
     var alone = !state || !state.friendShown;
     placeActor(el.player, alone && state && state.scene !== 'closet' ? -0.05 : sc.player, sc.ground);
     placeActor(el.friend, sc.friend, sc.friendGround);
+    // the rest of the friends (shown together at the picnic), squeezed in on narrow screens
+    var crew = $('crew').children, slots = [-0.86, 0.86, -1.32];
+    var fit = Math.min(1, (view.w / 2 - view.ch * 0.18) / (view.ch * 1.32));
+    for (var i = 0; i < crew.length; i++) placeActor(crew[i], slots[i % slots.length] * fit, sc.friendGround);
     placeCloset();
   }
 
@@ -107,7 +113,7 @@
 
   function drawFriend() {
     el.friend.classList.toggle('is-hidden', !state.friendShown);
-    setLayers(el.friend, [L.friend('berry', state.friendPose)]);
+    setLayers(el.friend, [L.friend(state.friendId, state.friendPose)]);
   }
 
   function setScene(scene) {
@@ -162,11 +168,12 @@
     opts = opts || {};
     el.choices.innerHTML = '';
     el.bubble.className = 'who-' + who + (opts.auto ? ' is-auto' : '');
-    el.speaker.textContent = who === 'narrator' ? '' : fill(S.speakers[who].name);
+    var sp = who === 'friend' ? state.friendId : who;
+    el.speaker.textContent = who === 'narrator' ? '' : fill(S.speakers[sp].name);
     el.line.textContent = fill(text);
     var deco = el.bubble.querySelector('.deco-a');
     deco.style.transform = 'rotate(' + (Math.random() * 30 - 18).toFixed(0) + 'deg)';
-    if (who === 'friend') { el.portrait.src = L.portrait(mood); el.portrait.hidden = false; }
+    if (who === 'friend') { el.portrait.src = L.portrait(state.friendId, mood); el.portrait.hidden = false; }
     else el.portrait.hidden = true;
     // restart the little pop-in animation
     void el.bubble.offsetWidth; el.bubble.classList.add('pop');
@@ -228,6 +235,8 @@
     if (st.face) { state.face = st.face; drawPlayer(); return Promise.resolve(); }
     if (st.friend) {
       if (st.friend === 'enter') {
+        if (state.friendShown && st.who && st.who === state.friendId) { state.friendPose = st.pose || state.friendPose; drawFriend(); return Promise.resolve(); }
+        if (st.who) state.friendId = st.who;
         state.friendShown = true; state.friendPose = st.pose || 'stand'; state.metFriend = true;
         drawFriend(); placeActors();
         el.friend.classList.remove('enter'); void el.friend.offsetWidth; el.friend.classList.add('enter');
@@ -235,6 +244,17 @@
       }
       if (st.friend === 'leave') { state.friendShown = false; drawFriend(); return Promise.resolve(); }
       state.friendPose = st.pose; drawFriend(); return Promise.resolve();
+    }
+    if (st.crew !== undefined) { // { crew: true } brings every other friend on stage; false sends them home
+      var box = $('crew'); box.innerHTML = '';
+      if (st.crew) S.friends.filter(function (f) { return f.id !== state.friendId; }).forEach(function (f, i) {
+        var a = document.createElement('div'); a.className = 'actor enter';
+        a.style.animationDelay = (i * 0.15) + 's';
+        setLayers(a, [L.friend(f.id, i % 2 ? 'stand' : 'wave')]);
+        box.appendChild(a);
+      });
+      placeActors();
+      return wait(st.crew ? 800 : 0);
     }
     if (st.narrate) return showBubble('narrator', st.narrate, null, { auto: st.auto });
     if (st.say) return showBubble(st.say, st.text, st.mood, { auto: st.auto });
@@ -258,33 +278,8 @@
       return showBubble('friend', line, 'smile');
     }
     if (st.go) return Promise.resolve(st.go);
-    if (st.hub) return hub();
     if (st.ending) return showFinal();
     return Promise.resolve();
-  }
-
-  // ------------------------------------------------------------------ activity menu
-  function hub() {
-    state.inHub = true;
-    app.classList.add('in-story');
-    return setScene(state.scene === 'closet' || state.scene === 'spa' ? 'garden' : state.scene).then(function () {
-      var lines = S.scripts.hubLines;
-      var n = doneCount();
-      var everyday = ACTIVITIES.filter(function (a) { return !S.activities[a].last; });
-      var allDone = everyday.every(function (a) { return state.done[a]; });
-      var text = n === 0 ? lines.first : allDone ? lines.allDone : lines.again;
-      showBubble('friend', text, allDone ? 'joy' : 'smile', { auto: true });
-      // everyday activities first; the outfit is the last step and leads to the picnic
-      var opts = ACTIVITIES.filter(function (a) { return !S.activities[a].last; }).map(function (a) {
-        var act = S.activities[a];
-        return { label: act.label + (state.done[a] ? ' ' + lines.repeat : ''), go: act.script, icon: act.icon, cls: state.done[a] ? 'is-done' : '' };
-      });
-      ACTIVITIES.filter(function (a) { return S.activities[a].last; }).forEach(function (a) {
-        var act = S.activities[a];
-        opts.push({ label: act.label, go: act.script, icon: act.icon, cls: 'choice-keepsake' });
-      });
-      return showChoices(opts).then(function (opt) { state.inHub = false; return opt.go; });
-    });
   }
 
   // ------------------------------------------------------------------ sprite-sheet animations
@@ -456,10 +451,10 @@
           b.appendChild(w);
         }, 'Hairstyles');
       }, [
-        { label: 'Back', cls: 'btn-soft', value: 'back', back: true },
+        { label: 'Keep it as is', cls: 'btn-soft', value: 'back', back: true },
         { label: 'Looks cozy!', cls: 'btn-primary', value: 'ok' },
       ]).then(function (v) {
-        if (v !== 'ok') return 'hub';
+        if (v !== 'ok') return 'hairKeep';
         state.look.hair = look.hair; state.face = 'smile'; drawPlayer();
       });
     },
@@ -501,7 +496,7 @@
       ], true).then(function (opt) {
         ui.classList.add('is-hidden');
         app.classList.remove('in-closet');
-        if (opt.value !== 'ok') { state.look = before; drawPlayer(); return 'hub'; }
+        if (opt.value !== 'ok') { state.look = before; drawPlayer(); return 'outfitKeep'; }
       });
     },
 
@@ -553,10 +548,8 @@
         }, 'Scene');
         redraw();
       }, [
-        { label: 'Back to activities', cls: 'btn-soft', value: 'back', back: true },
-        { label: 'Make my picture!', cls: 'btn-primary', value: 'ok' },
+        { label: 'Make my picture!', cls: 'btn-primary', value: 'ok', back: true },
       ], { cls: 'panel-wide panel-keepsake' }).then(function (v) {
-        if (v !== 'ok') return 'hub';
         state.keep = k;
       });
     },
@@ -676,6 +669,7 @@
     hideFinal(); hideBubble(); el.choices.innerHTML = '';
     el.fx.innerHTML = '';
     $('closetUI').classList.add('is-hidden'); app.classList.remove('in-closet');
+    $('crew').innerHTML = '';
     state = freshState();
     el.bg.removeAttribute('src');
     drawPlayer(); drawFriend(); drawProgress(); layout();
@@ -705,9 +699,7 @@
 
   function menu() {
     if (panelOpen()) return;
-    var canHub = state.metFriend && !state.inHub && !app.classList.contains('is-final');
     var buttons = [];
-    if (canHub) buttons.push({ label: 'Back to activities', cls: 'btn-soft', value: 'hub' });
     buttons.push({ label: 'Restart', cls: 'btn-soft', value: 'restart' });
     buttons.push({ label: CONFIG.exitLabel || 'Exit', cls: 'btn-soft', value: 'exit' });
     buttons.push({ label: 'Keep playing', cls: 'btn-primary', value: 'close', back: true });
@@ -718,7 +710,6 @@
     }, buttons, { cls: 'panel-menu' }).then(function (v) {
       if (v === 'restart') start();
       else if (v === 'exit') exit();
-      else if (v === 'hub') { runId++; hideFinal(); state.pose = state.pose === 'anim' ? 'stand' : state.pose; drawPlayer(); run('hub'); }
     });
   }
 

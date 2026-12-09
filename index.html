@@ -14,6 +14,7 @@
     <!-- the scene: background + characters -->
     <div id="stage" aria-hidden="true">
       <img id="bg" alt="" draggable="false">
+      <div id="crew"></div>
       <div id="player" class="actor"></div>
       <div id="friend" class="actor is-hidden"></div>
       <div id="fx"></div>
@@ -78,19 +79,33 @@
       </div>
     </section>
 
-    <!-- title / menu screen -->
+    <!-- title / start page: a scrapbook spread -->
     <section id="title" aria-labelledby="gameTitle">
-      <div class="title-card">
-        <span class="washi washi-a" aria-hidden="true"></span>
-        <span class="washi washi-b" aria-hidden="true"></span>
-        <img class="deco deco-a" src="assets/doodles/star-smile.svg" alt="">
-        <img class="deco deco-b" src="assets/doodles/flower.svg" alt="">
-        <img class="deco deco-c" src="assets/doodles/hearts.svg" alt="">
-        <img class="deco deco-d" src="assets/doodles/sparkle.svg" alt="">
-        <h1 id="gameTitle">My Berry Best Friends</h1>
-        <p id="tagline"></p>
-        <button class="btn btn-big" id="startBtn" type="button" disabled>Loading&hellip;</button>
-        <p id="loadNote" class="small"></p>
+      <div class="title-spread">
+        <div class="title-card">
+          <span class="washi washi-a" aria-hidden="true"></span>
+          <span class="washi washi-b" aria-hidden="true"></span>
+          <img class="deco deco-a" src="assets/doodles/star-smile.svg" alt="">
+          <img class="deco deco-b" src="assets/doodles/flower.svg" alt="">
+          <img class="deco deco-c" src="assets/doodles/hearts.svg" alt="">
+          <img class="deco deco-d" src="assets/doodles/sparkle.svg" alt="">
+          <p class="title-kicker">a cozy story game</p>
+          <h1 id="gameTitle">My Berry Best Friends</h1>
+          <p id="tagline"></p>
+          <button class="btn btn-big btn-primary" id="startBtn" type="button" disabled>Loading&hellip;</button>
+          <p id="loadNote" class="small"></p>
+        </div>
+        <ul class="title-cast" aria-label="The friends you'll meet">
+          <li class="polaroid p1"><img src="assets/friends/bunny-wave.webp" alt=""><span>Bunny</span></li>
+          <li class="polaroid p2"><img src="assets/friends/berry-wave.webp" alt=""><span>Berry</span></li>
+          <li class="polaroid p3"><img src="assets/friends/kitty-wave.webp" alt=""><span>Kitty</span></li>
+          <li class="polaroid p4"><img src="assets/friends/squirrel-wave.webp" alt=""><span>Squirrel</span></li>
+        </ul>
+        <p class="title-byline">made with love by papaya whip</p>
+        <img class="deco deco-e" src="assets/doodles/burst.svg" alt="">
+        <img class="deco deco-f" src="assets/doodles/stars.svg" alt="">
+        <img class="deco deco-g" src="assets/doodles/flower-line.svg" alt="">
+        <img class="deco deco-h" src="assets/doodles/sparkle-line.svg" alt="">
       </div>
     </section>
 

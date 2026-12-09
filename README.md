@@ -4,9 +4,10 @@ A small, cozy kawaii story game about a droopy berry day, a kind berry friend, a
 gentle acts of self-care. Pick a berry nickname, brush your teeth, wash and style your
 hair and have a snack, then pick an outfit in the closet and head to the picnic to make a keepsake picture with your friends.
 
-There are no scores, timers or fail states. Teeth, hair and snack can be skipped, done in
-any order, or replayed. Getting dressed in the closet is always the last step and leads
-straight to the picnic picture.
+There are no scores, timers or fail states. The story walks you through each step in
+order: a new friend joins at each one (Bunny for teeth, Kitty for hair, Squirrel for the
+snack, Berry in the closet), and everyone is together at the picnic. Each step can be
+gently skipped, and getting dressed is always the last step before the picnic picture.
 
 Built by papaya whip. It is a standalone game for now; it will be added to
 Papaya's Corner as a later step.

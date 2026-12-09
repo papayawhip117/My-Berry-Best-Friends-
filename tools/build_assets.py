@@ -143,6 +143,15 @@ def body_layer(kind):
     hair = is_hair(sub); hair[chin + 60:] = False
     rows = np.arange(sub.shape[0])[:, None] < chin + 40
     remove |= hair | (ndi.binary_dilation(hair, iterations=9) & is_dark(sub) & rows)
+    # keep a short neck stub that tucks up under the head layer, so no gap shows below the chin
+    cx = int(round((f['bbox'][0] + f['bbox'][2]) / 2 - b[0]))
+    row = sub[chin + 6, :, 3] > 60
+    if row[cx]:
+        x0 = cx
+        while x0 > 0 and row[x0 - 1]: x0 -= 1
+        x1 = cx
+        while x1 < row.size - 1 and row[x1 + 1]: x1 += 1
+        remove[chin - 16:chin + 6, x0 + 2:x1 - 1] = False
     sub[..., 3] = np.where(remove, 0, sub[..., 3])
     # thin left-over hair strokes around the shoulders: open them away
     solid = ndi.binary_opening(sub[..., 3] > 60, iterations=4)
@@ -153,16 +162,42 @@ def body_layer(kind):
     ax = (f['bbox'][0] + f['bbox'][2]) / 2 - b[0]
     return put(sub, scale, ax, chin, DCX, DCHIN, size=(DW, DH))
 
-CLOTHES = {  # box on clothing sheet, x-scale, y-scale, top edge below the chin
-    'cardigan': ((93, 170, 483, 481), 0.50, 0.36, 8),
-    'blouse': ((581, 169, 955, 478), 0.50, 0.36, 8),
-    'hoodie': ((1026, 147, 1467, 482), 0.48, 0.37, -2),
+# Bottoms: box on clothing sheet, x-scale, y-scale, top edge below the chin (composing px).
+CLOTHES = {
     'shorts': ((105, 636, 469, 875), 0.40, 0.30, 86),
     'skirt': ((565, 635, 969, 884), 0.42, 0.35, 84),
     'gingham': ((1062, 636, 1431, 874), 0.41, 0.34, 85),
 }
+# Tops are fitted to the body instead: scaled so the part below the sleeves matches the
+# doll's torso width, with only a light squash (SQUASH) so they don't look stretched.
+TOPS = {  # box on clothing sheet, fixed x-scale (None = fit to the torso)
+    'cardigan': ((93, 170, 483, 481), None),
+    'blouse': ((581, 169, 955, 478), None),
+    'hoodie': ((1026, 147, 1467, 482), 0.40),  # long sleeves hide its torso width
+}
+HEM = 425          # every top's hem sits here, just over the waistband (composing px)
+TORSO_W = 118      # doll torso width plus its outline, in composing px
+TORSO_CX = DCX + 3 # the torso sits a hair right of the face centre
+SQUASH = 0.9       # height scale relative to width scale
+
+def top_layer(key):
+    b, fixed = TOPS[key]
+    sub = sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]
+    m = sub[..., 3] > 60
+    ys = np.nonzero(m.any(1))[0]
+    lo = ys.min() + int((ys.max() - ys.min()) * 0.62)      # rows below the sleeves
+    widths = [np.ptp(np.nonzero(m[y])[0]) for y in range(lo, ys.max() - 12) if m[y].any()]
+    torso = float(np.median(widths))
+    cols = np.nonzero(m[lo:ys.max() - 12].any(0))[0]
+    cx = (cols.min() + cols.max()) / 2
+    sx = fixed or TORSO_W / torso
+    if fixed:
+        cx = sub.shape[1] / 2
+    return put(sub, sx, cx, ys.max(), TORSO_CX, HEM, sy=sx * SQUASH, size=(DW, DH))
 
 def clothing_layer(key):
+    if key in TOPS:
+        return top_layer(key)
     b, sx, sy, dy = CLOTHES[key]
     sub = sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]
     return put(sub, sx, sub.shape[1] / 2, 0, DCX, DCHIN + dy, sy=sy, size=(DW, DH))
@@ -170,11 +205,11 @@ def clothing_layer(key):
 def doll():
     for k in ('dress', 'base'):
         save(doll_out(body_layer(k)), 'doll', 'body-' + k + '.png')
-    for k in CLOTHES:
-        kind = 'top' if k in ('cardigan', 'blouse', 'hoodie') else 'bottom'
+    for k in list(TOPS) + list(CLOTHES):
+        kind = 'top' if k in TOPS else 'bottom'
         save(doll_out(clothing_layer(k)), 'doll', kind + '-' + k + '.png')
         # small picker icon
-        b = CLOTHES[k][0]; t = to_img(sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]); t.thumbnail((150, 150))
+        b = (TOPS.get(k) or CLOTHES[k])[0]; t = to_img(sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]); t.thumbnail((150, 150))
         save(t, 'ui', 'cloth-' + k + '.png')
     for s in HEADS:
         for e in FACES:
@@ -213,12 +248,17 @@ def poses():
             if pose == 'wave':  # the waving arm shifts the bbox; reuse the standing pose's centre logic
                 pass
             save(put(largest_parts(a[b[1]:b[3], b[0]:b[2]], 0.002), MAIN, cx - b[0], bot - b[1]), 'friends', '%s-%s.png' % (key, pose))
-    # berry friend portraits for the dialogue bubble
-    a = sheet('berry friend.png')
-    for key, b in zip(['calm', 'think', 'smile', 'joy'],
-                      [(28, 634, 378, 984), (405, 633, 745, 985), (773, 634, 1112, 984), (1139, 636, 1492, 985)]):
-        t = to_img(a[b[1]:b[3], b[0]:b[2]]); t.thumbnail((180, 180), Image.LANCZOS)
-        save(t, 'friends', 'berry-face-' + key + '.png')
+    # portraits for the dialogue bubble: the four busts on the bottom row of each friend sheet
+    for fname, key in [('berry friend.png', 'berry'), ('bunny friend.png', 'bunny'),
+                       ('kitty friend.png', 'kitty'), ('squirrel friend.png', 'squirrel')]:
+        a = sheet(fname)
+        busts = sorted([c for c in components(a) if c[1] > a.shape[0] * 0.5 and (c[2] - c[0]) > 150], key=lambda c: c[0])
+        # which bust (left to right) reads as each mood differs per sheet
+        order = {'berry': 'calm think smile joy', 'bunny': 'calm smile think joy',
+                 'kitty': 'calm joy think smile', 'squirrel': 'calm smile think joy'}[key].split()
+        for mood, b in zip(order, busts[:4]):
+            t = to_img(a[b[1]:b[3], b[0]:b[2]]); t.thumbnail((180, 180), Image.LANCZOS)
+            save(t, 'friends', '%s-face-%s.png' % (key, mood))
 
 if __name__ == '__main__':
     backgrounds()
