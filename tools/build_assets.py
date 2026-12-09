@@ -145,7 +145,7 @@ def body_layer(kind):
     remove |= hair | (ndi.binary_dilation(hair, iterations=9) & is_dark(sub) & rows)
     # keep a short neck stub that tucks up under the head layer, so no gap shows below the chin
     cx = int(round((f['bbox'][0] + f['bbox'][2]) / 2 - b[0]))
-    row = sub[chin + 6, :, 3] > 60
+    row = sub[chin + 16, :, 3] > 60
     if row[cx]:
         x0 = cx
         while x0 > 0 and row[x0 - 1]: x0 -= 1
@@ -164,43 +164,64 @@ def body_layer(kind):
 
 # Bottoms: box on clothing sheet, x-scale, y-scale, top edge below the chin (composing px).
 CLOTHES = {
-    'shorts': ((105, 636, 469, 875), 0.40, 0.30, 86),
+    'shorts': ((105, 636, 469, 875), 0.40, 0.32, 86),
     'skirt': ((565, 635, 969, 884), 0.42, 0.35, 84),
     'gingham': ((1062, 636, 1431, 874), 0.41, 0.34, 85),
 }
-# Tops are fitted to the body instead: scaled so the part below the sleeves matches the
-# doll's torso width, with only a light squash (SQUASH) so they don't look stretched.
-TOPS = {  # box on clothing sheet, fixed x-scale (None = fit to the torso)
-    'cardigan': ((93, 170, 483, 481), None),
-    'blouse': ((581, 169, 955, 478), None),
-    'hoodie': ((1026, 147, 1467, 482), 0.40),  # long sleeves hide its torso width
+# Tops are fitted to the body: each sleeve is bent down at the shoulder so it follows the
+# doll's arms (the sheet draws them sticking out flat), then the top is scaled evenly
+# (no stretching) so its body matches the doll's torso, with the hem over the waistband.
+TOPS = {  # box on clothing sheet, torso width, hem y (composing px), sleeve bend (deg),
+          # rows used to find the torso edges (fraction of height), shoulder joint row
+    'cardigan': ((93, 170, 483, 481), 128, 425, 40, 0.62, None),
+    'blouse': ((581, 169, 955, 478), 128, 425, 40, 0.62, None),
+    'hoodie': ((1026, 147, 1467, 482), 138, 432, 5, 0.9, 110),  # long sleeves already droop
 }
-HEM = 425          # every top's hem sits here, just over the waistband (composing px)
-TORSO_W = 118      # doll torso width plus its outline, in composing px
-TORSO_CX = DCX + 3 # the torso sits a hair right of the face centre
-SQUASH = 0.9       # height scale relative to width scale
+BODY_CX = DCX + 6  # the doll's torso and legs sit a little right of the face centre
+
+def bend_sleeves(sub, theta, frac, joint=None, ramp=70, pad=200):
+    """Swing both sleeves down by theta degrees about the shoulder joint. The turn grows
+    smoothly with distance from the torso edge, so the shoulder seam stays joined."""
+    a = np.pad(sub, ((pad, pad), (pad, pad), (0, 0))).astype(float)
+    m = a[..., 3] > 60
+    ys = np.nonzero(m.any(1))[0]; lo = ys.min() + int((ys.max() - ys.min()) * frac)
+    cols = [np.nonzero(m[y])[0] for y in range(lo, ys.max() - 12) if m[y].any()]
+    tl = int(np.median([c.min() for c in cols])); tr = int(np.median([c.max() for c in cols]))
+    pre = a.copy(); pre[..., :3] *= pre[..., 3:4] / 255
+    H, W = m.shape; yy, xx = np.mgrid[0:H, 0:W].astype(float)
+    SX, SY = xx.copy(), yy.copy()
+    for side, px in ((-1, tl), (1, tr)):
+        col = m[:, px + 6 * side]; y0 = np.nonzero(col)[0].min(); y = y0
+        while col[y + 1]: y += 1
+        py = float(joint + pad if joint is not None else (y0 + y) / 2)
+        dx, dy = xx - px, yy - py
+        sx = xx.copy()
+        for _ in range(8):  # find the source point (the turn depends on where it came from)
+            d = np.clip((sx - px) * side / ramp, 0, 1); t = d * d * (3 - 2 * d)
+            ang = side * np.radians(theta) * t
+            c, s = np.cos(ang), np.sin(ang)
+            sx = px + c * dx - s * dy
+            sy = py + s * dx + c * dy
+        sel = (xx - px) * side > 0
+        SX = np.where(sel, sx, SX); SY = np.where(sel, sy, SY)
+    out = np.stack([ndi.map_coordinates(pre[..., k], [SY, SX], order=1) for k in range(4)], -1)
+    al = out[..., 3:4]; out[..., :3] = np.where(al > 0.5, out[..., :3] * 255 / np.maximum(al, 1e-3), 0)
+    return out, tl, tr
 
 def top_layer(key):
-    b, fixed = TOPS[key]
+    b, tw, hem, theta, frac, joint = TOPS[key]
     sub = sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]
-    m = sub[..., 3] > 60
-    ys = np.nonzero(m.any(1))[0]
-    lo = ys.min() + int((ys.max() - ys.min()) * 0.62)      # rows below the sleeves
-    widths = [np.ptp(np.nonzero(m[y])[0]) for y in range(lo, ys.max() - 12) if m[y].any()]
-    torso = float(np.median(widths))
-    cols = np.nonzero(m[lo:ys.max() - 12].any(0))[0]
-    cx = (cols.min() + cols.max()) / 2
-    sx = fixed or TORSO_W / torso
-    if fixed:
-        cx = sub.shape[1] / 2
-    return put(sub, sx, cx, ys.max(), TORSO_CX, HEM, sy=sx * SQUASH, size=(DW, DH))
+    out, tl, tr = bend_sleeves(sub, theta, frac, joint)
+    ys = np.nonzero((out[..., 3] > 60).any(1))[0]
+    s = tw / (tr - tl)
+    return put(out, s, (tl + tr) / 2, ys.max(), BODY_CX, hem, size=(DW, DH))
 
 def clothing_layer(key):
     if key in TOPS:
         return top_layer(key)
     b, sx, sy, dy = CLOTHES[key]
     sub = sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]
-    return put(sub, sx, sub.shape[1] / 2, 0, DCX, DCHIN + dy, sy=sy, size=(DW, DH))
+    return put(sub, sx, sub.shape[1] / 2, 0, BODY_CX, DCHIN + dy, sy=sy, size=(DW, DH))
 
 def doll():
     for k in ('dress', 'base'):
