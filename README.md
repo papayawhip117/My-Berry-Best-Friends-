@@ -9,8 +9,8 @@ order: a new friend joins at each one (Bunny for teeth, Kitty for hair, Squirrel
 snack, Berry in the closet), and everyone is together at the picnic. Each step can be
 gently skipped, and getting dressed is always the last step before the picnic picture.
 
-Built by papaya whip. It is a standalone game for now; it will be added to
-Papaya's Corner as a later step.
+Built by papaya whip. It has its own site at https://my-berry-best-friends.vercel.app and
+is on Papaya's Corner: https://papayas-corner.vercel.app/games/my-berry-best-friends
 
 ## Play it locally
 
@@ -69,7 +69,7 @@ and shows "Link copied!". The link stores the choices in the address
 no server. Names are stored as positions in the nickname lists, so a link cannot carry
 other text.
 
-## Adding it to Papaya's Corner later
+## Papaya's Corner
 
-Copy the folder into the site, then set `exitUrl` in `data/config.js` to the site's home
-page or games menu.
+The game is listed on Papaya's Corner and opens on its own site. **Exit** goes back to the
+Papaya's Corner games page (`exitUrl` in `data/config.js`).
