@@ -160,7 +160,14 @@ def body_layer(kind):
     sub[..., 3] = np.where(top & ~solid, 0, sub[..., 3])
     sub = largest_parts(sub, 0.05)
     ax = (f['bbox'][0] + f['bbox'][2]) / 2 - b[0]
-    return put(sub, scale, ax, chin, DCX, DCHIN, size=(DW, DH))
+    can = put(sub, scale, ax, chin, DCX, DCHIN, size=(DW, DH))
+    # the sheets draw the body a little off from the face: centre the neck under the head
+    a = np.array(can)[..., 3] > 60
+    mids = [np.nonzero(a[y])[0] for y in range(DCHIN + 14, DCHIN + 24)]
+    neck = np.median([(c.min() + c.max()) / 2 for c in mids if c.size])
+    out = Image.new('RGBA', can.size, (0, 0, 0, 0))
+    out.paste(can, (int(round(DCX - neck)), 0))
+    return out
 
 # Bottoms: box on clothing sheet, x-scale, y-scale, top edge below the chin (composing px).
 CLOTHES = {
@@ -177,7 +184,7 @@ TOPS = {  # box on clothing sheet, torso width, hem y (composing px), sleeve ben
     'blouse': ((581, 169, 955, 478), 128, 425, 40, 0.62, None),
     'hoodie': ((1026, 147, 1467, 482), 138, 432, 5, 0.9, 110),  # long sleeves already droop
 }
-BODY_CX = DCX + 6  # the doll's torso and legs sit a little right of the face centre
+BODY_CX = DCX      # body layers are centred under the face, so clothes share that line
 
 def bend_sleeves(sub, theta, frac, joint=None, ramp=70, pad=200):
     """Swing both sleeves down by theta degrees about the shoulder joint. The turn grows
