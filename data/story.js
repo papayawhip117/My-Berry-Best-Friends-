@@ -45,14 +45,14 @@ window.BERRY_STORY = {
   },
 
   hairstyles: [
-    { id: 'messy', label: 'Fluffy & free' },
+    { id: 'messy', label: 'Messy' },
     { id: 'bob', label: 'Neat bob' },
     { id: 'bow', label: 'Bow & waves' },
     { id: 'pony', label: 'Side pony' },
     { id: 'buns', label: 'Cozy buns' },
   ],
   tops: [
-    { id: 'dress', label: 'Comfy dress' },
+    { id: 'dress', label: 'Dress' },
     { id: 'tank', label: 'Tank top' },
     { id: 'cardigan', label: 'Cardigan' },
     { id: 'blouse', label: 'Blouse' },
@@ -69,8 +69,8 @@ window.BERRY_STORY = {
   snacks: [
     { id: 'berries', label: 'Berry bowl' },
     { id: 'apples', label: 'Apple slices' },
-    { id: 'sandwich', label: 'Little sandwiches' },
-    { id: 'water', label: 'A cool sip of water' },
+    { id: 'sandwich', label: 'sandwiches' },
+    { id: 'water', label: ' water' },
   ],
   scenes: [
     { id: 'picnic', label: 'Picnic' },
