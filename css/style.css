@@ -575,30 +575,14 @@ body { font-family: var(--hand); color: var(--ink); }
 #startBtn { margin-top: 18px; font-size: 1.7rem; transform: rotate(1deg); }
 #startBtn:not(:disabled) { animation: wiggle 2.8s ease-in-out infinite; }
 @keyframes wiggle { 0%, 80%, 100% { transform: rotate(1deg); } 86% { transform: rotate(-3deg) scale(1.04); } 92% { transform: rotate(3deg) scale(1.04); } }
-.title-cast { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; gap: clamp(8px, 2vw, 22px); flex-wrap: wrap; }
-.polaroid {
-  position: relative; background: var(--grain), #fffaf1; padding: 8px 8px 4px; box-shadow: var(--paper-shadow);
-  display: flex; flex-direction: column; align-items: center; width: clamp(92px, 17vw, 150px);
-}
-.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 62%; background: var(--p-dots-lilac); }
-.polaroid span { font-family: var(--hand); font-size: 1.25rem; line-height: 1.5; }
-.polaroid::before { content: ''; position: absolute; top: -10px; left: 50%; width: 54px; height: 18px; margin-left: -27px; background: var(--tape-pink); clip-path: polygon(0 10%, 8% 0, 92% 0, 100% 10%, 100% 90%, 92% 100%, 8% 100%, 0 90%); }
-.polaroid.p1 { transform: rotate(-5deg); } .polaroid.p1 img { background: var(--p-gingham); }
-.polaroid.p2 { transform: rotate(3deg) translateY(-6px); } .polaroid.p2 img { background: var(--p-dots-pink); }
-.polaroid.p3 { transform: rotate(-2deg) translateY(4px); } .polaroid.p3::before { background: var(--tape-lilac); }
-.polaroid.p4 { transform: rotate(4deg); } .polaroid.p4 img { background: var(--p-stripes-mint); } .polaroid.p4::before { background: var(--tape-mint); }
 .title-spread > .deco { width: 52px; height: 52px; }
 .title-spread .deco-e { left: 2%; top: 46%; } .title-spread .deco-f { right: 3%; top: 40%; }
 .title-spread .deco-g { left: 8%; bottom: 4%; } .title-spread .deco-h { right: 9%; bottom: 2%; }
 @media (max-width: 640px) {
-  .title-cast { display: grid; grid-template-columns: repeat(2, auto); gap: 14px 18px; }
-  .polaroid { width: 118px; }
   .title-spread > .deco { display: none; }
 }
 @media (max-height: 520px) and (orientation: landscape) {
   .title-spread { gap: 10px; padding: 0; }
-  .polaroid { width: 84px; } .polaroid span { font-size: 1rem; }
-  .title-cast { flex-wrap: nowrap; }
   .title-spread > .deco { display: none; }
 }
 
@@ -608,6 +592,5 @@ body { font-family: var(--hand); color: var(--ink); }
   #gameTitle { font-size: 1.75rem; margin-top: 6px; }
   .title-card { max-width: 380px; padding: 4px 26px 10px; border-width: 20px; border-image-width: 20px; }
   #startBtn { font-size: 1.3rem; margin-top: 8px; }
-  .polaroid { width: 74px; padding: 5px 5px 2px; }
   .in-closet #choices { position: absolute; top: calc(100vh - 140px); left: -120px; flex-direction: column; align-items: stretch; }
 }
