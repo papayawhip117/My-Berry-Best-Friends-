@@ -1,11 +1,11 @@
 /*
  * Site settings for My Berry Best Friends.
  *
- * exitUrl: where the Exit button goes. Leave it empty while the game is standalone:
- * Exit then returns to the game's own title menu. When the game is added to
- * Papaya's Corner, set this to that site's home page or games menu, e.g. '/games/'.
+ * exitUrl: where the Exit button goes. Empty means standalone:
+ * Exit then returns to the game's own title menu. It now points at the
+ * Papaya's Corner games page.
  */
 window.BERRY_CONFIG = {
-  exitUrl: '',
+  exitUrl: 'https://papayas-corner.vercel.app/games',
   exitLabel: 'Exit',
 };
