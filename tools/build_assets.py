@@ -164,7 +164,7 @@ def body_layer(kind):
 
 # Bottoms: box on clothing sheet, x-scale, y-scale, top edge below the chin (composing px).
 CLOTHES = {
-    'shorts': ((105, 636, 469, 875), 0.40, 0.30, 86),
+    'shorts': ((105, 636, 469, 875), 0.40, 0.32, 86),
     'skirt': ((565, 635, 969, 884), 0.42, 0.35, 84),
     'gingham': ((1062, 636, 1431, 874), 0.41, 0.34, 85),
 }
@@ -177,7 +177,7 @@ TOPS = {  # box on clothing sheet, torso width, hem y (composing px), sleeve ben
     'blouse': ((581, 169, 955, 478), 128, 425, 40, 0.62, None),
     'hoodie': ((1026, 147, 1467, 482), 138, 432, 5, 0.9, 110),  # long sleeves already droop
 }
-TORSO_CX = DCX + 3 # the torso sits a hair right of the face centre
+BODY_CX = DCX + 6  # the doll's torso and legs sit a little right of the face centre
 
 def bend_sleeves(sub, theta, frac, joint=None, ramp=70, pad=200):
     """Swing both sleeves down by theta degrees about the shoulder joint. The turn grows
@@ -214,14 +214,14 @@ def top_layer(key):
     out, tl, tr = bend_sleeves(sub, theta, frac, joint)
     ys = np.nonzero((out[..., 3] > 60).any(1))[0]
     s = tw / (tr - tl)
-    return put(out, s, (tl + tr) / 2, ys.max(), TORSO_CX, hem, size=(DW, DH))
+    return put(out, s, (tl + tr) / 2, ys.max(), BODY_CX, hem, size=(DW, DH))
 
 def clothing_layer(key):
     if key in TOPS:
         return top_layer(key)
     b, sx, sy, dy = CLOTHES[key]
     sub = sheet('clothing.png')[b[1]:b[3], b[0]:b[2]]
-    return put(sub, sx, sub.shape[1] / 2, 0, DCX, DCHIN + dy, sy=sy, size=(DW, DH))
+    return put(sub, sx, sub.shape[1] / 2, 0, BODY_CX, DCHIN + dy, sy=sy, size=(DW, DH))
 
 def doll():
     for k in ('dress', 'base'):
